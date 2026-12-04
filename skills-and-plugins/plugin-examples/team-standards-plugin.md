@@ -3,7 +3,7 @@
 This document shows what a real team-distribution plugin looks like — one that
 bundles **several skills** plus hooks, MCP servers, and a custom subagent into
 a single installable package. It's the natural next step after the single-skill
-osquery plugin from Lab 6 Part B.
+osquery plugin from the skill-to-plugin take-home lab.
 
 > **Why a multi-component plugin?** This is the dominant real-world pattern.
 > Anthropic's `document-skills` plugin ships ~16 skills under one namespace;

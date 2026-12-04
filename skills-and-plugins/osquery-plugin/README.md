@@ -1,6 +1,6 @@
 # osquery-plugin (reference)
 
-Reference implementation for **Lab 6 Part B** of the Claude Code training.
+Reference implementation for the **From Skill to Plugin with osquery** take-home lab of the Claude Code training.
 Students build this themselves during the lab; this directory exists so they
 can compare against a working version if they get stuck.
 
