@@ -1,6 +1,6 @@
 # Skills and Plugins — Teaching Library
 
-This directory contains larger, more pedagogical skill examples and plugin configurations used during Lab 6 of the training course. They are designed to be **read, discussed, and copied** as starting points for your own work.
+This directory contains larger, more pedagogical skill examples and plugin configurations used in the take-home labs of the training course. They are designed to be **read, discussed, and copied** as starting points for your own work.
 
 For the project's *own* working skills (migrated from `.claude/commands/`), see `../skills/` instead.
 
@@ -15,7 +15,7 @@ skills-and-plugins/
 │   └── SKILL.md
 ├── security-review-skill/              # Example: OWASP-aligned security analysis
 │   └── SKILL.md
-├── osquery-plugin/                     # Reference plugin for Lab 6 Part B
+├── osquery-plugin/                     # Reference plugin for the skill-to-plugin take-home lab
 │   ├── .claude-plugin/plugin.json     #   (skill → plugin walkthrough)
 │   ├── skills/osquery/SKILL.md
 │   └── README.md
@@ -67,7 +67,7 @@ The `plugin-examples/` directory shows how to structure plugins for team distrib
 
 ## Lab Exercises
 
-In Lab 6 Part B students will:
+In the take-home lab "From Skill to Plugin with osquery" students will:
 
 1. See the **decision ladder**: prompt → skill → plugin → MCP/hook
 2. Build a skill that wraps a CLI tool (`osqueryi`) — the wrapper pattern

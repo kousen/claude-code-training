@@ -30,7 +30,7 @@ This repository contains all the materials for the Claude Code Training course:
 - **`custom-commands.md`**: Skills-first walkthrough of workflow automation, with the legacy command form for comparison
 - **`skills/`**: Ready-to-copy skills, each demonstrating a different frontmatter capability
 - **`commands/`**: One legacy `.claude/commands/` example kept for contrast with skills
-- **`skills-and-plugins/`**: Larger teaching-library skills and a plugin example used in Lab 6
+- **`skills-and-plugins/`**: Larger teaching-library skills and a plugin example used in the take-home labs
 - **`hooks-examples/`**: Advanced hook patterns for workflow automation
 - **`sample-claude-md/`**: Example `CLAUDE.md` files worth borrowing from
 - **`exercises/`**: A collection of diverse sample projects:
@@ -71,20 +71,23 @@ No PDF is committed to the repo — it lives only in [GitHub Releases](https://g
 ### Prerequisites
 - Claude Code installed and configured
 - Signed in with a Claude subscription (Pro / Max / Team / Enterprise) via `/login`, **or** an API key: `export ANTHROPIC_API_KEY="your-key"`
-- Development environment for Python, JavaScript/TypeScript, and Java
+- Git, plus Node.js 22.12 or later for the in-class labs (Python and Java are needed only for take-home labs)
 - VS Code (optional, for IDE integration demonstrations)
 - Docker (optional, for MCP and containerized workflow examples)
 
 ### Lab Structure
-The `lab_handout.md` contains six progressive labs:
+The `lab_handout.md` contains eight in-class labs, in teaching order, plus a take-home section:
 
-0. **Project Creation from Scratch** - Build a lyrics display app (recreates the `lyrics-trainer` origin story)
-1. **Claude Code Basics** - Interface and project exploration
-2. **Code Exploration** - Understanding complex codebases
-3. **Test Generation** - Automated testing with AI
-4. **Documentation Creation** - Professional documentation workflows
-5. **Legacy Code Refactoring** - Modernizing Grails/Groovy applications
-6. **Advanced Workflows** - Plan Mode, Skills, Plugins, Output Styles, Hooks, Mods, CLAUDE.md, Agent Teams, and Dynamic Workflows
+1. **Plan and Explore** - Orient in `lyrics-trainer` and plan one small change
+2. **Test, Refactor, Review** - A test that calls the real code, a refactor under it, and `/code-review`
+3. **Write a Skill** - Turn that review into a reusable project skill
+4. **Guard with a Hook** - A project-local `PreToolUse` hook
+5. **Build a Custom Subagent** - A read-only security reviewer for `flask-api`
+6. **Workflows and Agent Teams** - Multi-agent review, scripted versus lead-directed
+7. **MCP Servers** - Live documentation through Context7
+8. **Headless Claude** - JSON output and a fail-fast pre-commit check
+
+**Take-home**: building a project from scratch, test generation, documentation, legacy refactoring, skill to plugin, output styles, agent teams on a Java project, surfaces, and mods.
 
 ### Skills (formerly Custom Commands)
 As of Claude Code 2.1, custom slash commands are merged into skills. Students can explore and use the pre-built ones:

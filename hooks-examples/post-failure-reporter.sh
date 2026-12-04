@@ -4,9 +4,11 @@
 #
 # Configure in ~/.claude/settings.json:
 #   "PostToolUseFailure": [{
-#     "type": "command",
-#     "command": "~/.claude/hooks/post-failure-reporter.sh",
-#     "if": "Bash(**) | Edit(**) | Write(**)"
+#     "matcher": "Bash|Edit|Write",
+#     "hooks": [{
+#       "type": "command",
+#       "command": "~/.claude/hooks/post-failure-reporter.sh"
+#     }]
 #   }]
 #
 # Writes a triage record under .claude/failures/ with the tool name, inputs,

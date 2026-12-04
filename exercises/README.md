@@ -10,14 +10,12 @@ The exercises are organized by programming language:
 exercises/
 ├── python/
 │   ├── weather-app/        # API integration and testing exercise
-│   └── flask-api/          # Legacy code refactoring exercise
+│   └── flask-api/          # Insecure legacy API: review target (Labs 5-8)
 ├── javascript/
-│   ├── lyrics-trainer/     # Frontend refactoring and documentation
-│   └── api-client/         # Test generation and error handling
+│   └── lyrics-trainer/     # Planning, testing, refactoring, skills, hooks (Labs 1-4)
 └── java/
-    ├── spring-boot-service/  # Modern Java refactoring
     ├── certificate-service/  # Spring Boot PDF generation
-    └── shopping-service/     # REST API development
+    └── shopping-service/     # Legacy Grails/Groovy application
 ```
 
 ## Getting Started
@@ -107,9 +105,10 @@ mvn clean install
 
 ## Exercise Progression
 
-1. **Beginner**: Start with weather-app (Python) or api-client (JavaScript)
-2. **Intermediate**: Try spring-boot-service or flask-api refactoring
-3. **Advanced**: Tackle certificate-service or shopping-service full implementation
+1. **In class**: lyrics-trainer (Labs 1-4), then flask-api (Labs 5-8)
+2. **Take-home, beginner**: weather-app (Python)
+3. **Take-home, intermediate**: flask-api refactoring or certificate-service
+4. **Take-home, advanced**: shopping-service (legacy Grails) modernization
 
 ## Need Help?
 

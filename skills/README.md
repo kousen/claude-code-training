@@ -31,6 +31,6 @@ Skills hot-reload — edit a `SKILL.md` and the change takes effect in the curre
 ## Related directories in this repo
 
 - `commands/` — the **legacy** `.claude/commands/` form, kept as a single backcompat example (`docs.md`).
-- `skills-and-plugins/` — a separate **teaching library** of example skills used during Lab 6 (api-documentation-skill, spring-boot-skill, security-review-skill, plus a plugin example).
+- `skills-and-plugins/` — a separate **teaching library** of example skills used in the take-home labs (api-documentation-skill, spring-boot-skill, security-review-skill, plus a plugin example).
 
 See `../custom-commands.md` for the full walkthrough.

@@ -36,52 +36,74 @@ By default a hook that can't start, times out, or exits with an unexpected code 
 
 ## Hook Configuration
 
-Hooks are configured in `~/.claude/settings.json` or `.claude/settings.json`. The current array form supports `if` matchers (permission-rule syntax) and `type` selection:
+Hooks are configured in `~/.claude/settings.json` or `.claude/settings.json`. Each event holds a list of matcher groups. A group has an optional `matcher` (which tools it applies to) and a `hooks` array of handlers. A handler can narrow itself further with an `if` field, which uses permission-rule syntax:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {
-        "type": "command",
-        "command": "~/.claude/hooks/security-validator.sh",
-        "if": "Write(**) | Edit(**)"
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/security-validator.sh"
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
       {
-        "type": "http",
-        "url": "https://hooks.example.com/claude-failures",
-        "if": "Bash(**)"
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "http",
+            "url": "https://hooks.example.com/claude-failures"
+          }
+        ]
       }
     ],
     "TaskCreated": [
       {
-        "type": "command",
-        "command": "~/.claude/hooks/task-to-linear.sh"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/task-to-linear.sh"
+          }
+        ]
       }
     ],
     "SubagentStart": [
       {
-        "type": "agent",
-        "agent": "team-budget-watcher"
+        "hooks": [
+          {
+            "type": "agent",
+            "agent": "team-budget-watcher"
+          }
+        ]
       }
     ],
     "SessionEnd": [
       {
-        "type": "command",
-        "command": "~/.claude/hooks/session-end-summary.sh"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/session-end-summary.sh"
+          }
+        ]
       }
     ]
   }
 }
 ```
 
+A handler placed directly under the event name, without a matcher group and `hooks` array, is ignored. For a small project-local example that was run end to end, see Lab 4 in `lab_handout.md`.
+
 ## Examples in This Directory
 
 1. **session-end-summary.sh** — Generate session summary and statistics (`SessionEnd`, `command`)
-2. **pre-edit-formatter.sh** — Auto-format files before editing (`PreToolUse`, `command`, `if: Edit(**)`)
-3. **security-validator.sh** — Validate security before file writes (`PreToolUse`, `command`, `if: Write(**)`)
+2. **pre-edit-formatter.sh** — Auto-format files before editing (`PreToolUse`, `command`, matcher `Edit`)
+3. **security-validator.sh** — Validate security before file writes (`PreToolUse`, `command`, matcher `Write|Edit`)
 4. **git-auto-backup.sh** — Create git stash before major operations (`PreToolUse`, `command`)
 5. **test-runner-hook.sh** — Run tests before certain operations (`PreToolUse`, `command`)
 6. **dependency-checker.sh** — Check for dependency updates (`SessionStart`, `command`)

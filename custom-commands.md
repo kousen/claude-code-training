@@ -138,6 +138,6 @@ This repo keeps **one** legacy command in `commands/` (`docs.md`) so students ca
 
 ## Integration with Course Labs
 
-- **Lab 5**: Use the `/modernize-java` and `/security-review` skills against the legacy refactor target.
-- **Lab 6**: Build a custom skill (with frontmatter that scopes tools and matches paths) and contrast it with a one-line `.claude/commands/` entry.
+- **Lab 3**: Build a project skill that reviews a diff, with frontmatter that scopes its tools. `skills/review-lyrics-change` is the reference.
+- **Take-home labs**: Use `/modernize-java` and `/security-review` against the legacy refactor target, and contrast a skill with a one-line `.claude/commands/` entry.
 - **Java demos**: Use `/spring-controller` and `/spring-service` against the `certificate-service` exercise.

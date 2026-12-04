@@ -1,6 +1,7 @@
 # Claude Code Half-Day Training Course
 
 **Duration:** 4 Hours
+**Note:** This is a separate four-hour variant with its own lab numbering. The current five-hour course follows the eight labs in `lab_handout.md`; the lab names below map to that handout's in-class and take-home labs by topic, not by number.
 **Format:** Instructor-led with hands-on exercises
 **Delivery:** In-person or virtual
 **Target Audience:** Professional software developers with command-line experience

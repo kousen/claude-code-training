@@ -14,7 +14,7 @@ This is the recommended bridge pattern when a project needs to expose the same g
 
 ### Core Course Materials
 - **`slides.md`**: Main Slidev presentation with progressive learning path
-- **`lab_handout.md`**: Six progressive hands-on labs (Lab 0-6) for students
+- **`lab_handout.md`**: Eight in-class labs in teaching order (Labs 1-8), plus take-home labs
 - **`instructor-guide.md`**: Detailed instructor guidance with specific demo scenarios
 - **`exercises/`**: Collection of real-world sample projects across multiple languages
 
@@ -32,7 +32,7 @@ This is the recommended bridge pattern when a project needs to expose the same g
 - **`custom-commands.md`**: Skills-first walkthrough with a backwards-compat callout for `.claude/commands/`
 - **`skills/`**: Ready-to-copy skill directories migrated from the older command form. Each demonstrates a different frontmatter capability (paths, allowed-tools, context: fork, disable-model-invocation, $ARGUMENTS).
 - **`commands/`**: One legacy `.claude/commands/` example (`docs.md`) preserved so students can compare old and new forms.
-- **`skills-and-plugins/`**: Larger teaching-library skills used during Lab 6 (api-documentation-skill, spring-boot-skill, security-review-skill, plus a plugin example).
+- **`skills-and-plugins/`**: Larger teaching-library skills used in the take-home labs (api-documentation-skill, spring-boot-skill, security-review-skill, plus a plugin example).
 - Skills cover Java modernization, Spring scaffolding, security reviews, documentation generation, and onboarding automation.
 
 ## Development Workflow
@@ -66,13 +66,14 @@ https://github.com/kousen/claude-code-training/releases/latest/download/slides-e
 - **Multi-Language Support**: Ensure examples work across Python, JavaScript, and Java
 
 ### Lab Design Principles
-- **Lab 0**: Project creation from scratch (lyrics display app - origins of lyrics-trainer)
-- **Labs 1-3**: Foundation skills (exploration, testing, documentation)
-- **Labs 4-6**: Advanced workflows (refactoring, Plan Mode, custom commands)
+- **Labs 1-4** (`lyrics-trainer`): plan and explore; test, refactor, review; write a skill; guard with a hook
+- **Labs 5-8** (`flask-api`, read-only): custom subagent; workflows and agent teams; MCP; headless
+- **Every in-class lab** has one starting folder, a "done when", and an "if you're behind" fallback, and runs right after the slides it goes with
+- **Take-home**: project creation from scratch (the origin of lyrics-trainer), test generation, docs, legacy refactoring, plugins, output styles, mods
 
 ### Skills Teaching Integration
-- **Demonstration**: Showcase skills during Lab 6 advanced workflows; show legacy `commands/docs.md` for contrast
-- **Hands-on Practice**: Students copy a skill from `skills-and-plugins/` and write their own with deliberate frontmatter (paths, allowed-tools, etc.)
+- **Demonstration**: Showcase skills before Lab 3; show legacy `commands/docs.md` for contrast
+- **Hands-on Practice**: In Lab 3 students write a review skill with deliberate frontmatter (allowed-tools, description); `skills-and-plugins/` supports the take-home plugin lab
 - **Real-world Application**: Use Java skills with certificate-service, security skills with vulnerable examples
 - **Team Sharing**: Demonstrate how teams standardize workflows through shared skills (project scope) or plugins
 
@@ -95,7 +96,7 @@ https://github.com/kousen/claude-code-training/releases/latest/download/slides-e
 ### Exercise Design
 - Start each significant change with: "Create a new branch for this exercise"
 - Use specific project names and concrete examples
-- Include realistic time estimates (Lab 0: 20min, others: 15-60min)
+- Include realistic time estimates (in-class labs: 10-30 min, about two hours in total)
 - Provide both instructor demos and student hands-on activities
 
 ### Prompt Engineering Examples

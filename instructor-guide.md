@@ -4,6 +4,51 @@ This document outlines suggested demos and exercises for the projects in the `ex
 
 ---
 
+## Five-Hour Run Sheet
+
+The live class follows eight labs in `lab_handout.md`, each right after the slides it goes with. The through-line for the first half is one small change to `lyrics-trainer`: plan it, protect it with a real test, make it, review it, then package the review as a skill and guard the project with a hook. The second half reviews `flask-api` with subagents, workflows, MCP, and headless runs. The project-by-project demos later in this guide are a library to draw on, not a script for the day.
+
+### Clock
+
+| Elapsed | Block | Lab (learner time) | Done when | If behind |
+|---|---|---|---|---|
+| 0:00–0:40 | Setup, surfaces, modes, exploring, Plan Mode | Lab 1 (15) | Branch exists; the plan names one change and how to verify it; no edits | Show your plan and move on |
+| 0:40–1:20 | Tests, refactoring, git, code review | Lab 2 (30) | A test imports the parser from `src/`; test and build pass; committed | Hand out the checkpoint; keep the diff review live |
+| 1:20–1:30 | Break | | | |
+| 1:30–2:20 | CLAUDE.md, commands, skills, plugins, hooks, mods | Lab 3 (15), Lab 4 (10) | The skill reviews the Lab 2 diff without editing; the hook blocks one edit and allows another | Learners copy `skills/review-lyrics-change`; paste the hook JSON from the handout |
+| 2:20–2:30 | Break | | | |
+| 2:30–3:30 | Effort, subagents, agent teams, workflows, worktrees | Lab 5 (15), Lab 6 (15) | `security-reviewer` is delegated to and cannot edit; a workflow run finishes in `/workflows` | Skip the Lab 5 stretch; run the workflow yourself and discuss |
+| 3:30–3:40 | Break | | | |
+| 3:40–4:35 | Sessions, memory, MCP, Agent SDK | Lab 7 (10), Lab 8 (10) | A Context7 answer with a named source; a commit refused by the pre-commit check | Switch to your screen after one failed MCP connection; Lab 8 step 1 only |
+| 4:35–5:00 | Catch-up, wrap-up, Q&A | | No new lab | Finish on time |
+
+Learner work totals 120 minutes, with 30 minutes of breaks. The first block is the tightest: the opening slides and the from-scratch demo have about 25 minutes before Lab 1 starts.
+
+### Before class
+
+- **Prerequisites to send out**: Claude Code installed and signed in, Git, a clone of the repo, Node.js 22.12 or later, and `jq` for Lab 8. No Python, Java, osquery, or Docker for the live labs.
+- **Clean run**: in `exercises/javascript/lyrics-trainer`, run `npm ci`, `npm test`, and `npm run build` from a clean checkout.
+- **Checkpoint for Lab 2**: on the delivery branch (`cc_<mon><year>`), not on `main`, prepare a commit with the extracted parser, its test, and the refactored file import. Learners who fall behind apply that diff. Keeping it off `main` avoids giving the exercise away.
+- **From-scratch demo**: the old Lab 0 is now a five-minute instructor demo on the "Creating Projects from Scratch" slide, and a take-home lab. Start it, show the first result, and move on.
+- **Agent team demo (Lab 6 step 2)**: set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` before starting Claude Code, and run the prompt once before class. This prompt is new for `flask-api` and has not been run in front of a class.
+- **MCP**: test the Context7 connection on the network you will teach from.
+
+### What rehearsal showed
+
+These were run against Claude Code 2.1.322 on macOS while the labs were written.
+
+- **Lab 2, the build breaks once.** Adding an `import` to `src/script.ts` makes it a module, so its `interface Window { ... }` stops being a global declaration and `tsc` reports that `playlistComponent` does not exist on `Window`. The fix is to wrap it in `declare global { ... }`. Claude finds this from the error. It is a good moment to point out why the prompt says to run the build as well as the tests.
+- **Lab 2, the import needs `.js`.** The project compiles with `tsc` and has no bundler, so `import ... from './lyrics.js'` is required. Without the extension the build passes and the browser fails.
+- **Lab 2, the mutation check.** With the parser changed to upper-case instead of trim, exactly one test fails (the new one) and the other 41 pass, because `tests/utils.test.ts` and `tests/file-handling.test.ts` test local copies of the logic. That contrast is the point of the lab.
+- **Lab 2, a new generated file.** The build now writes `public/lyrics.js`, and `.gitignore` only lists `public/script.js`. `/code-review` and the Lab 3 skill both tend to catch it.
+- **Lab 3.** The reference skill, run headless on the Lab 2 diff, reported the duplicated parser in `processLyricsFile`, the unignored build output, and the copy-of-logic tests, and edited nothing. It also noticed that `public/service-worker.js` does not list `lyrics.js` among its cached assets, which makes a good discussion point.
+- **Lab 4.** The hook JSON in the handout was run end to end: an `Edit` to `package-lock.json` was refused with the message, and an edit to another file went through. It needs no `jq` and no script file.
+- **`.claude/` is gitignored in `lyrics-trainer`.** Skills and settings that learners create there still load, but they will not show up in `git status`. Say so, or someone will ask.
+
+Not rehearsed: the Lab 6 agent team prompt, Labs 5–8 on Windows, and the timing of the whole day with first-time learners.
+
+---
+
 ### Core Best Practice: The "Branch-First" Workflow
 
 Before starting any exercise that involves significant code changes, get into the habit of creating a new Git branch. This is the most important safety measure you can take. It isolates your work, allows for fearless experimentation, and makes it easy to discard changes if they don't work out, all without affecting the `main` branch.
@@ -382,14 +427,17 @@ Hooks execute shell commands in response to Claude Code events, enabling sophist
     {
       "hooks": {
         "PreToolUse": [{
-          "type": "command",
-          "command": "python-lint.sh",
-          "if": "Edit(**.py)"
+          "matcher": "Edit",
+          "hooks": [{
+            "type": "command",
+            "command": "python-lint.sh",
+            "if": "Edit(*.py)"
+          }]
         }]
       }
     }
     ```
-    *   **Point out:** The `if` field uses permission rule syntax to filter when hooks fire
+    *   **Point out:** `matcher` picks the tool; the `if` field on a handler uses permission rule syntax to narrow it further
 
 *   **Discussion Points:**
     - Exit code 0 = allow, non-zero = block
@@ -431,7 +479,7 @@ A mod is a plugin whose JavaScript/TypeScript hooks run *inside* Claude Code, no
 
 *   **Optional: Sample mods** from Anthropic's `claude-code-playground` repo (`claude-code/mods/`): `blast-radius` holds a risky shell command and shows what it would change — a good callback to the security-hook demo. Load with `claude --plugin-dir <clone>/claude-code/mods/blast-radius`
 
-*   **Exercise:** Lab 6 Part J — students ask for a tool-calls pane, use it, change it, then validate and reload it with `--plugin-dir`
+*   **Exercise:** take-home lab "Mods: Code Inside Claude Code" — students ask for a tool-calls pane, use it, change it, then validate and reload it with `--plugin-dir`
 
 **Key Point:** Skills give Claude knowledge, settings hooks give you deterministic checks, MCP gives Claude tools. A mod changes Claude Code itself. Reach for it when the other three can't draw it, hold it, or run it without a turn.
 
