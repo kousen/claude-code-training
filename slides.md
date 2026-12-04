@@ -107,7 +107,7 @@ On the O'Reilly learning platform — a reference to keep using after today.
 
 - **Duration**: 5 hours of hands-on learning
 - **Format**: Instructor-led with multiple labs
-- **Hands-on Labs**: Real codebases in Python, JavaScript, Java
+- **Hands-on Labs**: Eight short labs on two real codebases, plus take-home labs in Python, JavaScript, and Java
 - **Prerequisites**: Command-line experience, development background
 
 </v-clicks>
@@ -134,19 +134,19 @@ On the O'Reilly learning platform — a reference to keep using after today.
 
 | Elapsed | Segment | Hands-on |
 |---|---|---|
-| 0:00 | Setup, surfaces, models, operation modes | Lab 0 |
-| 0:35 | Core productivity: exploration, refactoring, git | Labs 1, 2 |
+| 0:00 | Setup, surfaces, modes; exploring and planning | Lab 1 |
+| 0:40 | Tests, refactoring, git, code review | Lab 2 |
 | 1:20 | *Break* | |
-| 1:30 | Legacy refactoring; CLAUDE.md, commands, hooks, mods | Lab 5, Lab 6 Part D |
+| 1:30 | **Customize**: CLAUDE.md, skills, plugins, hooks, mods | Labs 3, 4 |
 | 2:20 | *Break* | |
-| 2:30 | **Advanced I**: skills & plugins, plan mode, code review, subagents | Lab 6 Parts B, A, K |
+| 2:30 | **Delegate**: subagents, agent teams, workflows, worktrees | Labs 5, 6 |
 | 3:30 | *Break* | |
-| 3:40 | **Advanced II**: agent teams, workflows, worktrees, MCP, headless & SDK | Lab 6 Parts H, L, E, M |
-| 4:50 | Wrap-up and Q&A | |
+| 3:40 | **Connect and automate**: sessions, MCP, headless & SDK | Labs 7, 8 |
+| 4:35 | Catch-up, wrap-up and Q&A | |
 
 </div>
 
-Labs 3 (tests) and 4 (docs) and Lab 6 Parts C, F and G are take-home. Install osquery before class for Part B. Everything is in the repo, and reference slides are in the Appendix.
+Labs 1–4 use `lyrics-trainer` (Node); Labs 5–8 review `flask-api` (no Python needed). Building from scratch, test generation, docs, legacy refactoring and plugins are take-home labs. Reference slides are in the Appendix.
 
 ---
 
@@ -238,16 +238,18 @@ claude
 with Next, Previous, and Play buttons"
 ```
 
+Instructor demo now. The full build is a take-home lab.
+
 ---
 
 # Operation Modes
 
 <v-clicks>
 
-- **Manual Mode** (the default) - Interactive conversation; prompts before actions
+- **Manual Mode** - Interactive conversation; prompts before actions (`claude --permission-mode manual` for the labs)
 - **Auto-Accept Mode** (Shift+Tab) - Autonomous execution
 - **Plan Mode** (`/plan` or cycle with `Shift+Tab`) - Review plans before execution
-- **Auto Mode** - Safety classifier eliminates permission prompts (opt-in)
+- **Auto Mode** (the default since 2.1.284) - Safety classifier decides per action
 - **Effort levels**: `/effort low|medium|high|xhigh|max` to control reasoning depth
 - **Model switch**: `Alt+P` / `Option+P`, or `/model`, to change models mid-conversation
 
@@ -289,6 +291,38 @@ backgroundSize: cover
 "Explain @src/main/java/com/example/UserController.java"
 "How does @pom.xml configure Spring Boot?"
 ```
+
+---
+
+# Plan Mode
+
+<v-clicks>
+
+- Type **`/plan`** or cycle with `Shift+Tab` to activate
+- Claude presents implementation plan before writing code
+- Review strategy, approve, or modify approach
+- Perfect for complex, multi-file changes
+- **Uses the Plan subagent** behind the scenes
+- **Plan big work in the cloud**: `claude --cloud "…"`, review from any surface, `/teleport` it back
+
+</v-clicks>
+
+---
+
+# Hands-on: Plan and Explore
+
+**Lab 1 · 15 min · exercises/javascript/lyrics-trainer**
+
+<v-clicks>
+
+- Branch first, then start in Manual mode
+- Get an overview and trace one path through the code
+- Plan Mode: propose the smallest way to share the lyrics parser
+- Ask which existing tests call the real parser. Don't approve the plan yet
+
+</v-clicks>
+
+Steps and prompts: `lab_handout.md`
 
 ---
 
@@ -381,6 +415,46 @@ image: https://images.unsplash.com/photo-1556075798-4825dfaaf498?ixlib=rb-4.0.3&
 💡 **Pro tip**: Request "in parallel" for faster execution
 
 ---
+
+# Code Review: `/code-review`
+
+<v-clicks>
+
+- **`/code-review`** reviews the current diff — or a PR: `/code-review <level> <pr#>` (`/review` is an alias)
+- **Effort dial**: pass a level (`low` … `max`); with none, it reuses the level you typed last
+- **`--max-findings <n>|all`**: report more or fewer than the usual limit; the choice sticks until `--max-findings default`
+- At `high`, `xhigh`, and `max` the review runs in a **background agent** — you keep working
+- **`/code-review ultra`**: deep multi-agent review in the cloud (user-triggered, billed)
+- Claude no longer runs `/code-review` or `/verify` on its own — **invoke them deliberately**
+
+</v-clicks>
+
+```bash
+# Review what you're about to commit
+/code-review
+
+# Deep review of a GitHub PR
+/code-review xhigh 1234
+```
+
+---
+
+# Hands-on: Test, Refactor, Review
+
+**Lab 2 · 30 min · exercises/javascript/lyrics-trainer**
+
+<v-clicks>
+
+- Extract the parser and write a test that imports it from `src/`
+- Break the parser on purpose: which tests go red?
+- Refactor file imports onto the shared parser; `npm test` and `npm run build`
+- `/code-review`, read the diff yourself, then commit
+
+</v-clicks>
+
+Steps and prompts: `lab_handout.md`
+
+---
 layout: image-left
 image: https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80
 backgroundSize: cover
@@ -439,31 +513,6 @@ See @AGENTS.md for conventions shared with Codex and other agentic tools.
 
 ---
 
-# Custom Statusline
-
-Ask Claude Code to show the model and context usage:
-
-```text
-/statusline Show the model name and used context percentage. Show a dash if context usage is unavailable.
-```
-
-Claude Code generates a script and updates `~/.claude/settings.json`. If you already have a status line, review the proposed change before replacing it.
-
-```json
-{
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh"
-  }
-}
-```
-
-The command should point to your script. It reads session JSON from stdin and prints the line you see.
-
-[Status line setup and examples](https://code.claude.com/docs/en/statusline)
-
----
-
 # Slash Commands (Four Categories)
 
 <v-clicks>
@@ -511,162 +560,6 @@ Update both the README.md and CLAUDE.md files as appropriate.
 If either file does not exist, please create it. Generate the
 CLAUDE.md file as though the user invoked the init task.
 ```
-
----
-
-# Hooks & Automation
-
-<v-clicks>
-
-- **Event-driven workflow automation** with four hook types:
-  - **Command hooks**: Run shell commands on events
-  - **HTTP hooks**: POST JSON to a URL endpoint
-  - **Prompt hooks**: Ask Claude for yes/no decisions
-  - **Agent hooks**: Spawn subagents to verify conditions
-- **Conditional hooks**: `if` field filters when hooks run (permission rule syntax)
-- **PreToolUse**: Modify tool inputs, block dangerous operations
-- **Security controls**: Validate and filter operations before they run
-- **Configuration**: `~/.claude/settings.json` or `.claude/settings.json`
-
-</v-clicks>
-
----
-
-# Hook Example: Format After an Edit
-
-Add this to the project's `.claude/settings.json`. Have `jq` and a project-local Prettier install ready.
-
-```json
-{ "hooks": { "PostToolUse": [{
-  "matcher": "Edit|Write",
-  "hooks": [{
-    "type": "command",
-    "command": "f=$(jq -r '.tool_input.file_path // empty') && if [ -n \"$f\" ]; then npx --no-install prettier --write --ignore-unknown -- \"$f\"; fi"
-  }]
-}] } }
-```
-
-- `PostToolUse` runs after the edit. The command reads the edited path from the JSON on stdin.
-- Use `PreToolUse` for a check that must stop an edit **before** it happens.
-- [Auto-format example and other hook patterns](https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits)
-
----
-
-# Hook Events
-
-<v-clicks>
-
-- **Session**: `SessionStart`, `SessionEnd`, `InstructionsLoaded`
-- **Tools**: `PreToolUse`, `PostToolUse`, `PermissionRequest` (command/http hooks only), `PermissionDenied`
-- **Teams**: `TeammateIdle`, `TaskCreated`, `TaskCompleted`
-- **Files**: `FileChanged`, `CwdChanged`, `WorktreeCreate`, `WorktreeRemove`
-- **Config & model**: `ConfigChange`, `Notification`, `PreModelSwitch`, `PostModelSwitch`
-- **Context**: `PreCompact`, `PostCompact`
-- **Output**: `MessageDisplay` — transform or hide assistant message text
-- **MCP**: `Elicitation`, `ElicitationResult`
-- **Agent-level hooks**: Skills and agents define their own hooks in frontmatter
-
-</v-clicks>
-
----
-
-# Hands-on: Hooks
-
-**Lab 6 Part D · 10 min · exercises/python/weather-app**
-
-<v-clicks>
-
-- A `SessionEnd` hook that writes a session summary
-- A `PreToolUse` security validator that blocks a hardcoded API key
-- Write your own formatting hook
-
-</v-clicks>
-
-Steps and prompts: `lab_handout.md`
-
----
-
-# Mods: Code That Runs Inside Claude Code
-
-<v-clicks>
-
-- A **mod** is a plugin whose `hooks/register.js` runs *inside* Claude Code (2.1.287+)
-- Settings hooks shell out to a script; a mod's hooks are functions with three arguments:
-  - **`$`** the mods API (`$.ui`, `$.command`, `$.fs`, `$.model`, ...)
-  - **`e`** the event, as plain data (the tool name and its arguments, the prompt text, ...)
-  - **`next`** passes the event on to the other mods, then to Claude Code's own behavior
-- Three things a hook can do: **guard** (return `{ deny }`), **rewrite** (`next({ ...e, x })`), **observe** (`next(e)`)
-- What only a mod can do: draw a **pane** beside the transcript or a **band** above the prompt, add a `/command` that runs without a Claude turn, restyle the spinner or a tool call's row
-- **Trust**: a mod runs with your permissions, unsandboxed — `claude plugin validate ./some-mod` lists its `hooks:` and `calls:` before you install it
-
-</v-clicks>
-
-Docs: https://code.claude.com/docs/en/plugins/mods/overview
-
----
-
-# Mod Example: Guard and Observe a Tool Call
-
-```js
-// first-mod/hooks/register.js  (plus .claude-plugin/plugin.json and hooks/hooks.json)
-export function register(on) {
-  // Guard: refuse edits to .env files before the tool runs
-  on('tool.call', { tool: 'Edit' }, ($, e, next) =>
-    /(^|\/)\.env(\.|$)/.test(e.file_path)
-      ? { deny: `${e.file_path} is protected` }
-      : next(e))
-
-  // Observe: count every tool call and show it in the status line
-  let calls = 0
-  on('tool.call', async ($, e, next) => {
-    $.ui.status(`tool calls: ${++calls}`)
-    return next(e)
-  })
-}
-```
-
-<v-clicks>
-
-- Load it for one session: `claude --plugin-dir ./first-mod` — edits to `register.js` reload live
-- Check it: `claude plugin validate ./first-mod` · test it with no session: `claude plugin test`
-- Same job as the `PreToolUse` shell hook earlier, with no JSON on stdin and no exit codes
-- Or just ask: *"make a mod that shows the git branch above the prompt"* — Claude writes and reloads it
-
-</v-clicks>
-
----
-
-# Quality-of-Life Lightning Round
-
-<v-clicks>
-
-- **Keybindings** — `/keybindings` edits `~/.claude/keybindings.json`
-- **LSP** — go to definition, find references, call hierarchy through your language server
-- **Output styles** — `/output-style` (Default, Proactive, Concise, Explanatory, Learning), or your own in `.claude/output-styles/`
-- **Resume** — `claude --continue` for the latest session, `claude --resume` for the picker
-- **Images** — drag in, paste with `Ctrl+V` (even on a Mac), or give a path
-- **Notebooks** — reads `.ipynb` files with outputs and edits cells
-
-</v-clicks>
-
-Each of these has its own slide in the Appendix.
-
----
-layout: image-right
-image: https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80
-backgroundSize: cover
----
-
-# Advanced Features
-
-<div class="mt-20">
-  <h2 class="text-4xl font-bold text-white bg-black bg-opacity-60 px-6 py-3 rounded-lg">
-    Power User Capabilities
-  </h2>
-  <p class="text-xl text-white bg-black bg-opacity-60 px-4 py-2 rounded mt-4">
-    Complex features for sophisticated workflows
-  </p>
-</div>
 
 ---
 
@@ -775,6 +668,23 @@ When generating Spring Boot code:
 
 ---
 
+# Hands-on: Write a Skill
+
+**Lab 3 · 15 min · exercises/javascript/lyrics-trainer**
+
+<v-clicks>
+
+- Turn the Lab 2 review into `.claude/skills/review-lyrics-change/SKILL.md`
+- Scope it with `allowed-tools` so it can read and diff but never edit
+- Run it by name, then let its description trigger it
+- Take-home: wrap a skill as a plugin (osquery)
+
+</v-clicks>
+
+Steps and prompts: `lab_handout.md`
+
+---
+
 # Plugins: Team-Wide Extensibility
 
 <v-clicks>
@@ -792,53 +702,159 @@ When generating Spring Boot code:
 
 ---
 
-# Plugin Use Cases
+# Hooks & Automation
 
 <v-clicks>
 
-### Enterprise Workflows
-- Standardize code generation across teams
-- Enforce security review processes
-- Automate compliance documentation
-- Integrate with internal tools and APIs
-
-### Team Collaboration
-- Share custom commands and agents
-- Distribute MCP server configurations
-- Onboard new team members faster
+- **Event-driven workflow automation** with four hook types:
+  - **Command hooks**: Run shell commands on events
+  - **HTTP hooks**: POST JSON to a URL endpoint
+  - **Prompt hooks**: Ask Claude for yes/no decisions
+  - **Agent hooks**: Spawn subagents to verify conditions
+- **Conditional hooks**: `if` field filters when hooks run (permission rule syntax)
+- **PreToolUse**: Modify tool inputs, block dangerous operations
+- **Security controls**: Validate and filter operations before they run
+- **Configuration**: `~/.claude/settings.json` or `.claude/settings.json`
 
 </v-clicks>
 
 ---
 
-# Plugin Example
+# Hook Example: Format After an Edit
 
-```bash
-# Install company's internal plugin
-/plugin install acme-corp-standards
+Add this to the project's `.claude/settings.json`. Have `jq` and a project-local Prettier install ready.
 
-# Plugin provides:
-# - Slash commands for service generation
-# - Security review hooks
-# - MCP servers for internal APIs
-# - Pre-configured output styles
+```json
+{ "hooks": { "PostToolUse": [{
+  "matcher": "Edit|Write",
+  "hooks": [{
+    "type": "command",
+    "command": "f=$(jq -r '.tool_input.file_path // empty') && if [ -n \"$f\" ]; then npx --no-install prettier --write --ignore-unknown -- \"$f\"; fi"
+  }]
+}] } }
 ```
+
+- `PostToolUse` runs after the edit. The command reads the edited path from the JSON on stdin.
+- Use `PreToolUse` for a check that must stop an edit **before** it happens.
+- [Auto-format example and other hook patterns](https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits)
 
 ---
 
-# Hands-on: Skill to Plugin
-
-**Lab 6 Part B · 18 min · exercises/python/weather-app**
+# Hook Events
 
 <v-clicks>
 
-- Watch a built-in skill (xlsx) activate on its own
-- Wrap a CLI tool (osquery) as a skill with scoped `allowed-tools`
-- Package it as a plugin and test it with `claude --plugin-dir`
+- **Session**: `SessionStart`, `SessionEnd`, `InstructionsLoaded`
+- **Tools**: `PreToolUse`, `PostToolUse`, `PermissionRequest` (command/http hooks only), `PermissionDenied`
+- **Teams**: `TeammateIdle`, `TaskCreated`, `TaskCompleted`
+- **Files**: `FileChanged`, `CwdChanged`, `WorktreeCreate`, `WorktreeRemove`
+- **Config & model**: `ConfigChange`, `Notification`, `PreModelSwitch`, `PostModelSwitch`
+- **Context**: `PreCompact`, `PostCompact`
+- **Output**: `MessageDisplay` — transform or hide assistant message text
+- **MCP**: `Elicitation`, `ElicitationResult`
+- **Agent-level hooks**: Skills and agents define their own hooks in frontmatter
+
+</v-clicks>
+
+---
+
+# Hands-on: Guard with a Hook
+
+**Lab 4 · 10 min · exercises/javascript/lyrics-trainer**
+
+<v-clicks>
+
+- A project-local `PreToolUse` hook that blocks edits to `package-lock.json`
+- See it refuse one edit and allow another
+- Discuss: when is a line in `CLAUDE.md` enough, and when do you need a hook?
 
 </v-clicks>
 
 Steps and prompts: `lab_handout.md`
+
+---
+
+# Mods: Code That Runs Inside Claude Code
+
+<v-clicks>
+
+- A **mod** is a plugin whose `hooks/register.js` runs *inside* Claude Code (2.1.287+)
+- Settings hooks shell out to a script; a mod's hooks are functions with three arguments:
+  - **`$`** the mods API (`$.ui`, `$.command`, `$.fs`, `$.model`, ...)
+  - **`e`** the event, as plain data (the tool name and its arguments, the prompt text, ...)
+  - **`next`** passes the event on to the other mods, then to Claude Code's own behavior
+- Three things a hook can do: **guard** (return `{ deny }`), **rewrite** (`next({ ...e, x })`), **observe** (`next(e)`)
+- What only a mod can do: draw a **pane** beside the transcript or a **band** above the prompt, add a `/command` that runs without a Claude turn, restyle the spinner or a tool call's row
+- **Trust**: a mod runs with your permissions, unsandboxed — `claude plugin validate ./some-mod` lists its `hooks:` and `calls:` before you install it
+
+</v-clicks>
+
+Docs: https://code.claude.com/docs/en/plugins/mods/overview
+
+---
+
+# Mod Example: Guard and Observe a Tool Call
+
+```js
+// first-mod/hooks/register.js  (plus .claude-plugin/plugin.json and hooks/hooks.json)
+export function register(on) {
+  // Guard: refuse edits to .env files before the tool runs
+  on('tool.call', { tool: 'Edit' }, ($, e, next) =>
+    /(^|\/)\.env(\.|$)/.test(e.file_path)
+      ? { deny: `${e.file_path} is protected` }
+      : next(e))
+
+  // Observe: count every tool call and show it in the status line
+  let calls = 0
+  on('tool.call', async ($, e, next) => {
+    $.ui.status(`tool calls: ${++calls}`)
+    return next(e)
+  })
+}
+```
+
+<v-clicks>
+
+- Load it for one session: `claude --plugin-dir ./first-mod` — edits to `register.js` reload live
+- Check it: `claude plugin validate ./first-mod` · test it with no session: `claude plugin test`
+- Same job as the `PreToolUse` shell hook earlier, with no JSON on stdin and no exit codes
+- Or just ask: *"make a mod that shows the git branch above the prompt"* — Claude writes and reloads it
+
+</v-clicks>
+
+---
+
+# Quality-of-Life Lightning Round
+
+<v-clicks>
+
+- **Keybindings** — `/keybindings` edits `~/.claude/keybindings.json`
+- **LSP** — go to definition, find references, call hierarchy through your language server
+- **Output styles** — `/output-style` (Default, Proactive, Concise, Explanatory, Learning), or your own in `.claude/output-styles/`
+- **Resume** — `claude --continue` for the latest session, `claude --resume` for the picker
+- **Images** — drag in, paste with `Ctrl+V` (even on a Mac), or give a path
+- **Notebooks** — reads `.ipynb` files with outputs and edits cells
+
+</v-clicks>
+
+Each of these has its own slide in the Appendix.
+
+---
+layout: image-right
+image: https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80
+backgroundSize: cover
+---
+
+# Advanced Features
+
+<div class="mt-20">
+  <h2 class="text-4xl font-bold text-white bg-black bg-opacity-60 px-6 py-3 rounded-lg">
+    Power User Capabilities
+  </h2>
+  <p class="text-xl text-white bg-black bg-opacity-60 px-4 py-2 rounded mt-4">
+    Complex features for sophisticated workflows
+  </p>
+</div>
 
 ---
 layout: image-right
@@ -865,44 +881,6 @@ image: https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0
 
 # Or raise one turn to xhigh with the keyword
 "Ultrathink about the best approach for implementing OAuth2"
-```
-
----
-
-# Plan Mode
-
-<v-clicks>
-
-- Type **`/plan`** or cycle with `Shift+Tab` to activate
-- Claude presents implementation plan before writing code
-- Review strategy, approve, or modify approach
-- Perfect for complex, multi-file changes
-- **Uses the Plan subagent** behind the scenes
-- **Plan big work in the cloud**: `claude --cloud "…"`, review from any surface, `/teleport` it back
-
-</v-clicks>
-
----
-
-# Code Review: `/code-review`
-
-<v-clicks>
-
-- **`/code-review`** reviews the current diff — or a PR: `/code-review <level> <pr#>` (`/review` is an alias)
-- **Effort dial**: pass a level (`low` … `max`); with none, it reuses the level you typed last
-- **`--max-findings <n>|all`**: report more or fewer than the usual limit; the choice sticks until `--max-findings default`
-- At `high`, `xhigh`, and `max` the review runs in a **background agent** — you keep working
-- **`/code-review ultra`**: deep multi-agent review in the cloud (user-triggered, billed)
-- Claude no longer runs `/code-review` or `/verify` on its own — **invoke them deliberately**
-
-</v-clicks>
-
-```bash
-# Review what you're about to commit
-/code-review
-
-# Deep review of a GitHub PR
-/code-review xhigh 1234
 ```
 
 ---
@@ -954,15 +932,15 @@ Claude launches subagents when tasks match specialized capabilities:
 
 ---
 
-# Hands-on: Plan Mode & Custom Subagents
+# Hands-on: Custom Subagent
 
-**Lab 6 Parts A + K · 20 min · weather-app, then flask-api**
+**Lab 5 · 15 min · exercises/python/flask-api (read-only; no Python needed)**
 
 <v-clicks>
 
-- Part A: plan an error-handling change in Plan Mode, then approve it
-- Part K: build a read-only `security-reviewer` agent (Read, Grep, Glob; Sonnet; high effort)
-- Delegate a review to it and watch only its summary come back
+- Build a read-only `security-reviewer` agent (Read, Grep, Glob; Sonnet; high effort)
+- Delegate a review to it and watch only its findings come back
+- Ask it to fix something: it can't, which is the point
 - Stretch: a `security-fixer` agent with `isolation: "worktree"`
 
 </v-clicks>
@@ -1101,14 +1079,14 @@ git worktree remove ../project-feature-a
 
 ---
 
-# Hands-on: Agent Teams vs. Workflows
+# Hands-on: Workflows and Agent Teams
 
-**Lab 6 Parts H + L · 20 min · certificate-service, then flask-api**
+**Lab 6 · 15 min · exercises/python/flask-api**
 
 <v-clicks>
 
-- Part H: a three-agent team on certificate-service (tests, security, docs)
-- Part L: a multi-angle review as a dynamic workflow with a verify step; watch it in `/workflows`
+- A multi-angle review as a dynamic workflow with a verify step; watch it in `/workflows`
+- Demo: a three-agent team where the test designer waits for the security findings
 - Compare: who decided the split, and what did each one cost?
 
 </v-clicks>
@@ -1294,13 +1272,13 @@ claude mcp add docker-mcp docker mcp gateway run
 
 # Hands-on: MCP
 
-**Lab 6 Part E · 5 min · exercises/python/weather-app**
+**Lab 7 · 10 min · exercises/python/flask-api**
 
 <v-clicks>
 
 - `claude mcp list`, then add Context7 over HTTP
 - Ask for current Flask error-handling docs through it
-- Spot the `mcp__` prefix on the tool names
+- Does that documentation match the Flask version this project pins?
 
 </v-clicks>
 
@@ -1371,9 +1349,9 @@ Same SDK, three deployment shapes: interactive script, CI step, git hook.
 
 ---
 
-# Hands-on: Headless & SDK
+# Hands-on: Headless Claude
 
-**Lab 6 Part M · 10 min · exercises/python/flask-api**
+**Lab 8 · 10 min · exercises/python/flask-api**
 
 <v-clicks>
 
@@ -2131,3 +2109,62 @@ curl -fsSL https://claude.ai/install.sh | bash
 **Removed**: `/tag`, `/vim` (use `/config`).
 
 </v-clicks>
+
+---
+
+# Custom Statusline
+
+Ask Claude Code to show the model and context usage:
+
+```text
+/statusline Show the model name and used context percentage. Show a dash if context usage is unavailable.
+```
+
+Claude Code generates a script and updates `~/.claude/settings.json`. If you already have a status line, review the proposed change before replacing it.
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh"
+  }
+}
+```
+
+The command should point to your script. It reads session JSON from stdin and prints the line you see.
+
+[Status line setup and examples](https://code.claude.com/docs/en/statusline)
+
+---
+
+# Plugin Use Cases
+
+<v-clicks>
+
+### Enterprise Workflows
+- Standardize code generation across teams
+- Enforce security review processes
+- Automate compliance documentation
+- Integrate with internal tools and APIs
+
+### Team Collaboration
+- Share custom commands and agents
+- Distribute MCP server configurations
+- Onboard new team members faster
+
+</v-clicks>
+
+---
+
+# Plugin Example
+
+```bash
+# Install company's internal plugin
+/plugin install acme-corp-standards
+
+# Plugin provides:
+# - Slash commands for service generation
+# - Security review hooks
+# - MCP servers for internal APIs
+# - Pre-configured output styles
+```
