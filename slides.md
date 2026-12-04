@@ -441,29 +441,26 @@ See @AGENTS.md for conventions shared with Codex and other agentic tools.
 
 # Custom Statusline
 
-<v-clicks>
+Ask Claude Code to show the model and context usage:
 
-- **Configure context display**: `~/.claude/settings.json` or `/statusline`
-- Shows git branch, status, working directory, custom info
-- Keeps important context visible without asking
-- Reduces repetitive status checks
+```text
+/statusline Show the model name and used context percentage. Show a dash if context usage is unavailable.
+```
 
-</v-clicks>
+Claude Code generates a script and updates `~/.claude/settings.json`. If you already have a status line, review the proposed change before replacing it.
 
 ```json
 {
-  "statusline": {
-    "items": [
-      {"type": "git_branch"},
-      {"type": "git_status"},
-      {"type": "cwd"},
-      {"type": "custom", "command": "node -v"}
-    ]
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh"
   }
 }
 ```
 
-Perfect for teams wanting standardized context visibility
+The command should point to your script. It reads session JSON from stdin and prints the line you see.
+
+[Status line setup and examples](https://code.claude.com/docs/en/statusline)
 
 ---
 
@@ -535,34 +532,23 @@ CLAUDE.md file as though the user invoked the init task.
 
 ---
 
-# Hook Examples
+# Hook Example: Format After an Edit
 
-<v-clicks>
+Add this to the project's `.claude/settings.json`. Have `jq` and a project-local Prettier install ready.
 
-### Security validation (block dangerous edits)
 ```json
-{ "hooks": { "PreToolUse": [{
-  "type": "command", "command": "validate-edit.sh", "if": "Edit(**)"
+{ "hooks": { "PostToolUse": [{
+  "matcher": "Edit|Write",
+  "hooks": [{
+    "type": "command",
+    "command": "f=$(jq -r '.tool_input.file_path // empty') && if [ -n \"$f\" ]; then npx --no-install prettier --write --ignore-unknown -- \"$f\"; fi"
+  }]
 }] } }
 ```
 
-### Workflow automation (auto-format on write)
-```json
-{ "hooks": { "PreToolUse": [{
-  "type": "command", "command": "prettier --write $FILE", "if": "Write(**)"
-}] } }
-```
-
-### Session lifecycle (report on end)
-```json
-{ "hooks": { "SessionEnd": [{
-  "type": "command", "command": "generate-session-report.sh"
-}] } }
-```
-
-</v-clicks>
-
-**Important**: Treat hook feedback as user input — Claude adjusts if blocked.
+- `PostToolUse` runs after the edit. The command reads the edited path from the JSON on stdin.
+- Use `PreToolUse` for a check that must stop an edit **before** it happens.
+- [Auto-format example and other hook patterns](https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits)
 
 ---
 
