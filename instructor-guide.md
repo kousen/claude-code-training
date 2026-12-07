@@ -13,7 +13,7 @@ The live class follows eight labs in `lab_handout.md`, each right after the slid
 | Elapsed | Block | Lab (learner time) | Done when | If behind |
 |---|---|---|---|---|
 | 0:00–0:40 | Setup, surfaces, modes, exploring, Plan Mode | Lab 1 (15) | Branch exists; the plan names one change and how to verify it; no edits | Show your plan and move on |
-| 0:40–1:20 | Tests, refactoring, git, code review | Lab 2 (30) | A test imports the parser from `src/`; test and build pass; committed | Hand out the checkpoint; keep the diff review live |
+| 0:40–1:20 | Tests, refactoring, git, code review | Lab 2 (30) | A test imports the parser from `src/`; test and build pass; committed | Hand out the checkpoint; keep the mutation (step 2) and the diff review (step 4) live |
 | 1:20–1:30 | Break | | | |
 | 1:30–2:20 | CLAUDE.md, commands, skills, plugins, hooks, mods | Lab 3 (15), Lab 4 (10) | The skill reviews the Lab 2 diff without editing; the hook blocks one edit and allows another | Learners copy `skills/review-lyrics-change`; paste the hook JSON from the handout |
 | 2:20–2:30 | Break | | | |
@@ -23,6 +23,8 @@ The live class follows eight labs in `lab_handout.md`, each right after the slid
 | 4:35–5:00 | Catch-up, wrap-up, Q&A | | No new lab | Finish on time |
 
 Learner work totals 120 minutes, with 30 minutes of breaks. The first block is the tightest: the opening slides and the from-scratch demo have about 25 minutes before Lab 1 starts.
+
+The second block has ten minutes of slides before Lab 2. Spend them on two ideas: a test must import production code and be seen to fail, and `/code-review` followed by reading the diff yourself. Skim Multi-Tool Workflows, then Refactoring/Docs/Debugging, then Git Integration; learners do the git work in the lab.
 
 ### Before class
 
@@ -39,7 +41,7 @@ These were run against Claude Code 2.1.322 on macOS while the labs were written.
 
 - **Lab 2, the build breaks once.** Adding an `import` to `src/script.ts` makes it a module, so its `interface Window { ... }` stops being a global declaration and `tsc` reports that `playlistComponent` does not exist on `Window`. The fix is to wrap it in `declare global { ... }`. Claude finds this from the error. It is a good moment to point out why the prompt says to run the build as well as the tests.
 - **Lab 2, the import needs `.js`.** The project compiles with `tsc` and has no bundler, so `import ... from './lyrics.js'` is required. Without the extension the build passes and the browser fails.
-- **Lab 2, the mutation check.** With the parser changed to upper-case instead of trim, exactly one test fails (the new one) and the other 41 pass, because `tests/utils.test.ts` and `tests/file-handling.test.ts` test local copies of the logic. That contrast is the point of the lab.
+- **Lab 2, the mutation check.** With the parser changed to upper-case instead of trim, exactly one test fails (the new one), the other 41 pass, and one is skipped (`it.skip` in `tests/file-handling.test.ts`). The older tests stay green because `tests/utils.test.ts` and `tests/file-handling.test.ts` test local copies of the logic. The handout asks learners why instead of telling them, so take answers before you give this one. That contrast is the point of the lab.
 - **Lab 2, a new generated file.** The build now writes `public/lyrics.js`, and `.gitignore` only lists `public/script.js`. `/code-review` and the Lab 3 skill both tend to catch it.
 - **Lab 3.** The reference skill, run headless on the Lab 2 diff, reported the duplicated parser in `processLyricsFile`, the unignored build output, and the copy-of-logic tests, and edited nothing. It also noticed that `public/service-worker.js` does not list `lyrics.js` among its cached assets, which makes a good discussion point.
 - **Lab 4.** The hook JSON in the handout was run end to end: an `Edit` to `package-lock.json` was refused with the message, and an edit to another file went through. It needs no `jq` and no script file.

@@ -102,7 +102,7 @@ https://github.com/kousen/claude-code-training/releases/latest/download/slides-e
 ### Development Environment
 - Node.js and pnpm for presentation
 - Python 3.x for Flask applications
-- Java 17+ for Spring Boot/Grails projects
+- Java 21 for `certificate-service` (Spring Boot); Java 17+ for the Grails project
 - TypeScript for modern web development
 
 ### Student Prerequisites

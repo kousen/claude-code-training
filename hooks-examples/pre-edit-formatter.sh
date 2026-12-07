@@ -7,15 +7,19 @@
 # Configuration in ~/.claude/settings.json:
 # {
 #   "hooks": {
-#     "preToolUse": {
-#       "Edit": "~/.claude/hooks/pre-edit-formatter.sh"
-#     }
+#     "PreToolUse": [
+#       {
+#         "matcher": "Edit",
+#         "hooks": [
+#           { "type": "command", "command": "~/.claude/hooks/pre-edit-formatter.sh" }
+#         ]
+#       }
+#     ]
 #   }
 # }
 
-# Get file path from Edit tool arguments
-# Claude Code passes tool arguments to hooks
-FILE_PATH="$1"
+# Claude Code sends the tool call as JSON on stdin. Requires jq.
+FILE_PATH=$(jq -r '.tool_input.file_path // empty')
 
 if [ -z "$FILE_PATH" ]; then
     echo "No file path provided"

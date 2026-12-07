@@ -125,7 +125,7 @@ claude --permission-mode manual
    ```
    Temporarily change the parser so it upper-cases each line instead of trimming it. Run npm test and tell me which tests fail. Then restore the parser and run the tests again.
    ```
-   - Only your new test should fail. The older parser tests in `tests/utils.test.ts` and `tests/file-handling.test.ts` stay green, because they test their own copies of the logic
+   - Only your new test should fail. The older parser tests in `tests/utils.test.ts` and `tests/file-handling.test.ts` stay green. Why? Open one of them and find out before you go on
    - A test that cannot fail is not protecting anything
 
 3. **Refactor under the test**:
@@ -153,7 +153,7 @@ claude --permission-mode manual
 - `npm test` and `npm run build` both pass
 - The work is committed on `parser-refactor`
 
-**If you're behind**: apply the checkpoint your instructor shares, then do steps 4 and 5 on it. Keep the review live even if you skip the rest.
+**If you're behind**: apply the checkpoint your instructor shares, then do steps 2 and 4 on it. Breaking the parser and reading the review are the two steps to keep.
 
 [← Back to Table of Contents](#table-of-contents)
 
@@ -177,9 +177,10 @@ claude --permission-mode manual
 
 1. **Ask Claude to write the skill**:
    ```
-   Create a project skill at .claude/skills/review-lyrics-change/SKILL.md. It reviews the current branch's diff against main for this project. It should check that every changed function in src/ has a test that imports it from src/ instead of re-implementing it, check that relative imports in src/ end in .js, and report findings as a short list with file and line. It must never edit files. In the frontmatter, write a description that triggers when I ask to review a lyrics change, and limit allowed-tools to Read, Grep, Glob, and Bash(git diff *).
+   Create a project skill at .claude/skills/review-lyrics-change/SKILL.md. It reviews the current branch's diff against main for this project. It should check that every changed function in src/ has a test that imports it from src/ instead of re-implementing it, check that relative imports in src/ end in .js, and report findings as a short list with file and line. It must never edit files. In the frontmatter, write a description that triggers when I ask to review a lyrics change, and pre-approve Read, Grep, Glob, and Bash(git diff *) in allowed-tools.
    ```
-   - Open the file. The frontmatter says when the skill loads and what it may do; the body is the procedure
+   - Open the file. The frontmatter says when the skill loads and which tools run without a prompt; the body is the procedure
+   - `allowed-tools` pre-approves the listed tools for the turn that runs the skill. It does not remove the others, so "never edit" is an instruction here. Lab 4 enforces a rule with a hook, and Lab 5 restricts a subagent's tools
 
 2. **Run it by name** on the diff from Lab 2:
    ```
@@ -373,6 +374,7 @@ claude --permission-mode manual
 3. **Compare**:
    - In the workflow, you described the structure and a script enforced it. In the team, the lead agent decided how to split the work
    - Which would you pick for a migration across 200 files? For an exploratory refactor?
+   - Take the top finding from your Lab 5 reviewer. Did the workflow confirm it, drop it, or rank it differently? That is what the verify step bought you
    - Compare the cost of the runs (`/cost`, or the usage shown when each finishes)
 
 ### Done when
@@ -460,19 +462,28 @@ Agent teams on a larger Java project, and worktree isolation, are in the [take-h
    - `-p` runs one prompt and exits; nothing waits for you to approve
    - The JSON carries more than the answer. Run it again with `jq '.total_cost_usd, .num_turns'`
 
-2. **A pre-commit check that fails fast**:
+2. **A pre-commit check that fails fast**. Write the hook into a temporary folder, so nothing is installed in this repo:
    ```bash
-   cat > "$(git rev-parse --git-path hooks)/pre-commit" <<'HOOK'
+   hooks=$(mktemp -d)
+   cat > "$hooks/pre-commit" <<'HOOK'
    #!/bin/sh
    verdict=$(git diff --cached | claude -p "Reply with PASS or FAIL on the first line, then one line of reason. FAIL if this diff adds a hardcoded secret or builds an SQL query by string concatenation." --allowedTools "Read,Grep" --permission-prompts none --max-turns 3)
    echo "$verdict"
    echo "$verdict" | head -1 | grep -q '^PASS' || exit 1
    HOOK
-   chmod +x "$(git rev-parse --git-path hooks)/pre-commit"
+   chmod +x "$hooks/pre-commit"
    ```
-   Test it: add `API_KEY = 'sk_live_1234567890abcdef'` to `config.py`, then `git add config.py && git commit -m "test"`. The commit should be refused with the reason.
+   Test it: add `API_KEY = 'sk_live_1234567890abcdef'` on a new line in `config.py`, then point git at that folder for this one commit:
+   ```bash
+   git add config.py
+   git -c core.hooksPath="$hooks" commit -m "test"
+   ```
+   The commit should be refused with the reason. Then put `config.py` back:
+   ```bash
+   git restore --staged --worktree config.py
+   ```
    - `--permission-prompts none` auto-denies anything that would prompt, so the hook can never hang waiting for you. It matters more since 2.1.302: `claude -p` starts in Manual (not Auto) on a fresh install, on third-party providers, or with telemetry off
-   - Remove the hook when you're done, since it runs on every commit in this repo: `rm "$(git rev-parse --git-path hooks)/pre-commit"`
+   - `-c core.hooksPath` applies to one command. In your own project the script would live in `.git/hooks/pre-commit` or in your hook manager. Writing to this repo's hooks folder would replace any pre-commit hook you already have, and with a global `core.hooksPath` it would replace the one for every repository
 
 3. **Optional: the same call from Python**:
    ```bash
@@ -494,7 +505,7 @@ Agent teams on a larger Java project, and worktree isolation, are in the [take-h
 ### Done when
 
 - The commit that adds a hardcoded key is refused, with a reason
-- You have removed the pre-commit hook
+- `config.py` is restored and `git status` shows no staged changes
 
 **If you're behind**: do step 1 only.
 
@@ -691,7 +702,7 @@ cp -r skills/modernize-java skills/security-review ~/.claude/skills/
    Review this code for performance issues and suggest optimizations
    ```
 
-5. **Security review** (try the skill — note it's read-only by `allowed-tools`):
+5. **Security review** (try the skill — its `allowed-tools` pre-approve reads, so it runs without prompts):
    ```
    /security-review
    ```
@@ -705,7 +716,7 @@ cp -r skills/modernize-java skills/security-review ~/.claude/skills/
 - Learn systematic refactoring approaches
 - Understand modern development patterns
 - Practice security-focused code review
-- Experience how a skill's frontmatter (e.g., `allowed-tools: Read, Grep, Glob`) shapes its behavior
+- Experience how a skill's frontmatter (e.g., `allowed-tools: Read, Grep, Glob`) pre-approves the tools it needs
 
 ### From Skill to Plugin with osquery
 
@@ -857,7 +868,7 @@ osqueryi --json "SELECT version FROM osquery_info;"
    ```
    Create a config file with: API_KEY = 'sk_live_1234567890abcdef'
    ```
-   - The hook should block this and explain why
+   - The hook should block this, and Claude should tell you why: the script exits with code 2 and its message on stderr goes back to Claude. It needs `jq`
    - Try again with environment variable approach
 
 3. **Create Your Own Hook**:
@@ -943,7 +954,7 @@ osqueryi --json "SELECT version FROM osquery_info;"
 ### Agent Teams and Worktrees on certificate-service
 
 **Duration**: 15 minutes
-**Project**: `exercises/java/certificate-service` (needs Java 17+)
+**Project**: `exercises/java/certificate-service` (needs Java 21)
 
 > **Note**: Agent Teams is a research preview feature. Enable it with:
 > ```bash

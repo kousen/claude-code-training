@@ -146,7 +146,9 @@ On the O'Reilly learning platform — a reference to keep using after today.
 
 </div>
 
+<!--
 Labs 1–4 use `lyrics-trainer` (Node); Labs 5–8 review `flask-api` (no Python needed). Building from scratch, test generation, docs, legacy refactoring and plugins are take-home labs. Reference slides are in the Appendix.
+-->
 
 ---
 
@@ -675,7 +677,7 @@ When generating Spring Boot code:
 <v-clicks>
 
 - Turn the Lab 2 review into `.claude/skills/review-lyrics-change/SKILL.md`
-- Scope it with `allowed-tools` so it can read and diff but never edit
+- Pre-approve read and diff with `allowed-tools`; the body tells it not to edit
 - Run it by name, then let its description trigger it
 - Take-home: wrap a skill as a plugin (osquery)
 
@@ -1339,7 +1341,7 @@ async for msg in query(prompt="Refactor app.py", options=opts):
 
 ### Git hooks — restricted tools, fail fast
 ```bash
-# .git/hooks/pre-commit
+# in a pre-commit hook
 claude -p "Check for security issues" --allowedTools "Read,Grep" --permission-prompts none
 ```
 
@@ -1442,8 +1444,6 @@ Steps and prompts: `lab_handout.md`
 - **`ultrathink`** in a prompt = this turn at **xhigh**; `CLAUDE_CODE_SUBAGENT_EFFORT` sets the level subagents run at
 - **`permissions.blockWritesOutsideWorkingDirectories`** — edits outside the repo refused in *every* mode
 - **Hooks**: `onFailure: "block"` fails closed; a rewritten `updatedInput` is validated, and a rejected rewrite denies the call
-- **Mods**: plugins whose JS/TS hooks run *inside* Claude Code — panes, `/commands`, tool-call guards (see the Mods slide)
-- **Still worth knowing**: `/effort ultracode`, `/doctor prompt-audit`, `/usage` (warnings with one-key fixes), `claude auth status` shows when your login expires
 
 </v-clicks>
 
@@ -2013,7 +2013,7 @@ $EDITOR .claude/settings.json        # project settings, checked in
 ```bash
 # In-session: /config opens the interactive settings panel
 cat ~/.claude/settings.json
-echo $ANTHROPIC_API_KEY  # Verify API key
+claude auth status       # signed in? (never echo an API key on a shared screen)
 ```
 
 </v-clicks>

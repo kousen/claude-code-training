@@ -1,38 +1,37 @@
 #!/bin/bash
 # PreToolUse Hook: Security validation before file writes
 #
-# This hook runs before Write/Edit operations and checks for
-# common security issues like hardcoded secrets.
+# Runs before Write/Edit and checks the new content for hardcoded secrets.
+# Claude Code sends the tool call as JSON on stdin. To block it, the hook
+# exits with code 2 and writes the reason to stderr, which goes back to Claude.
+# Any other non-zero exit code is a non-blocking error. Requires jq.
 #
 # Configuration in ~/.claude/settings.json:
 # {
 #   "hooks": {
-#     "preToolUse": {
-#       "Write": "~/.claude/hooks/security-validator.sh",
-#       "Edit": "~/.claude/hooks/security-validator.sh"
-#     }
+#     "PreToolUse": [
+#       {
+#         "matcher": "Write|Edit",
+#         "hooks": [
+#           { "type": "command", "command": "~/.claude/hooks/security-validator.sh" }
+#         ]
+#       }
+#     ]
 #   }
 # }
 
-FILE_PATH="$1"
-CONTENT="${2:-}"  # Content may be passed as second argument
+INPUT=$(cat)
+FILE_PATH=$(jq -r '.tool_input.file_path // empty' <<< "$INPUT")
+# Write sends the whole file as content; Edit sends the replacement as new_string
+CONTENT=$(jq -r '.tool_input.content // .tool_input.new_string // empty' <<< "$INPUT")
 
-# Skip if no file specified
-if [ -z "$FILE_PATH" ]; then
+# Nothing to check
+if [ -z "$CONTENT" ]; then
     exit 0
 fi
 
-# Create temporary file for content if not available
-TEMP_FILE=""
-if [ -z "$CONTENT" ] && [ -f "$FILE_PATH" ]; then
-    TEMP_FILE="$FILE_PATH"
-elif [ -n "$CONTENT" ]; then
-    TEMP_FILE=$(mktemp)
-    echo "$CONTENT" > "$TEMP_FILE"
-else
-    # No content to check
-    exit 0
-fi
+TEMP_FILE=$(mktemp)
+printf '%s\n' "$CONTENT" > "$TEMP_FILE"
 
 # Security checks
 VIOLATIONS=()
@@ -70,30 +69,27 @@ if grep -qE "secret.*=.*['\"][A-Za-z0-9+/]{40,}={0,2}['\"]" "$TEMP_FILE" 2>/dev/
     VIOLATIONS+=("🔐 Base64-encoded secret pattern detected")
 fi
 
-# Clean up temp file if created
-if [ -n "$CONTENT" ]; then
-    rm -f "$TEMP_FILE"
-fi
+rm -f "$TEMP_FILE"
 
-# Report violations
+# Report violations on stderr, which Claude Code passes back to Claude
 if [ ${#VIOLATIONS[@]} -gt 0 ]; then
-    echo "❌ Security Validation Failed for: $FILE_PATH"
-    echo ""
-    echo "The following security issues were detected:"
-    for violation in "${VIOLATIONS[@]}"; do
-        echo "  $violation"
-    done
-    echo ""
-    echo "Recommendations:"
-    echo "  1. Use environment variables: os.getenv('SECRET_KEY')"
-    echo "  2. Use configuration files outside version control"
-    echo "  3. Use secrets management: AWS Secrets Manager, HashiCorp Vault"
-    echo "  4. Add '# pragma: allowlist secret' if this is a false positive"
-    echo ""
-    echo "To proceed anyway, remove this hook temporarily or fix the issues."
+    {
+        echo "❌ Security Validation Failed for: $FILE_PATH"
+        echo ""
+        echo "The following security issues were detected:"
+        for violation in "${VIOLATIONS[@]}"; do
+            echo "  $violation"
+        done
+        echo ""
+        echo "Recommendations:"
+        echo "  1. Use environment variables: os.getenv('SECRET_KEY')"
+        echo "  2. Use configuration files outside version control"
+        echo "  3. Use secrets management: AWS Secrets Manager, HashiCorp Vault"
+        echo "  4. Add '# pragma: allowlist secret' if this is a false positive"
+    } >&2
 
-    # Block the operation
-    exit 1
+    # Exit code 2 blocks the tool call
+    exit 2
 fi
 
 # All checks passed

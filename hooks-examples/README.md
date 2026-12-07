@@ -114,7 +114,7 @@ A handler placed directly under the event name, without a matcher group and `hoo
 
 ## Hook Best Practices
 
-1. **Exit codes matter**: Return 0 to allow operation, non-zero to block
+1. **Exit codes matter**: exit 0 to allow and exit 2 to block, with the reason on stderr. Any other code is a non-blocking error, and the action goes ahead unless the hook sets `"onFailure": "block"`
 2. **Feedback is user input**: Hook output appears as if from the user
 3. **Be fast**: Hooks run synchronously; slow hooks delay operations
 4. **Error handling**: Provide clear error messages when blocking

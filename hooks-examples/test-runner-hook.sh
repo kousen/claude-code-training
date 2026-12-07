@@ -7,9 +7,14 @@
 # Configuration in ~/.claude/settings.json:
 # {
 #   "hooks": {
-#     "preToolUse": {
-#       "Bash(git commit*)": "~/.claude/hooks/test-runner-hook.sh"
-#     }
+#     "PreToolUse": [
+#       {
+#         "matcher": "Bash",
+#         "hooks": [
+#           { "type": "command", "if": "Bash(git commit *)", "command": "~/.claude/hooks/test-runner-hook.sh" }
+#         ]
+#       }
+#     ]
 #   }
 # }
 
@@ -109,14 +114,16 @@ else
     echo ""
 
     if [ "$BLOCK_ON_FAILURE" = true ]; then
-        echo "🚫 Blocking operation until tests pass"
-        echo ""
-        echo "Options:"
-        echo "  1. Fix the failing tests"
-        echo "  2. Disable this hook temporarily in ~/.claude/settings.json"
-        echo "  3. Set BLOCK_ON_FAILURE=false in this script to warn only"
-        echo ""
-        exit 1
+        # Exit code 2 blocks the tool call; stderr goes back to Claude
+        {
+            echo "🚫 Blocking operation until tests pass"
+            echo ""
+            echo "Options:"
+            echo "  1. Fix the failing tests"
+            echo "  2. Disable this hook temporarily in ~/.claude/settings.json"
+            echo "  3. Set BLOCK_ON_FAILURE=false in this script to warn only"
+        } >&2
+        exit 2
     else
         echo "⚠️  WARNING: Proceeding despite test failures"
         echo ""
