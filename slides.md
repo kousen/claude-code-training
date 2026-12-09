@@ -190,6 +190,7 @@ Local surfaces share settings, CLAUDE.md, MCP servers, skills, and hooks. Web se
 
 | Model | Reach for it when |
 |---|---|
+| **Fable** (`/model fable`) | Your hardest and longest-running tasks |
 | **Opus** (default on every plan) | Architecture, multi-file refactors, hard debugging, orchestration |
 | **Sonnet** | Routine coding and exploration when budget matters |
 | **Haiku** | Fast loops, hooks, classifiers, batch work |
