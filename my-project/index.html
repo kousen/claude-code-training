@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyrics</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: system-ui, sans-serif; color: #fff;
+    background: radial-gradient(circle at 30% 0%, #5b3a8c, #1a1030 55%, #0b0714);
+  }
+  main {
+    width: min(92vw, 400px); box-sizing: border-box; padding: 1.75rem;
+    border-radius: 28px; text-align: center;
+    background: rgb(255 255 255 / .06); box-shadow: 0 30px 60px rgb(0 0 0 / .5);
+  }
+  .art {
+    width: 60%; aspect-ratio: 1; margin: 0 auto 1.25rem; border-radius: 20px;
+    display: grid; place-items: center; font-size: 5rem;
+    background: linear-gradient(135deg, #ff8a5c, #d6468f 55%, #6a4cff);
+    box-shadow: 0 16px 40px rgb(214 70 143 / .35);
+  }
+  h1 { margin: 0; font-size: 1.35rem; }
+  .artist { margin: .25rem 0 1.5rem; font-size: .9rem; color: rgb(255 255 255 / .6); }
+  .lyrics { min-height: 9.5rem; display: grid; align-content: center; gap: .6rem; }
+  .lyrics p { margin: 0; }
+  .dim { min-height: 1.3em; font-size: .95rem; color: rgb(255 255 255 / .35); }
+  #line { font-size: 1.45rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+  #seek { width: 100%; margin-top: 1.25rem; accent-color: #ff8a5c; }
+  #pos { margin: .25rem 0 0; text-align: right; font-size: .8rem; color: rgb(255 255 255 / .6); }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: .5rem; }
+  button {
+    display: grid; padding: .6rem; border: 0; border-radius: 50%;
+    background: none; color: inherit; cursor: pointer;
+  }
+  button svg { width: 28px; height: 28px; fill: currentColor; }
+  button:disabled { opacity: .3; cursor: default; }
+  button:focus-visible, #seek:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  #play { padding: 1rem; background: #fff; color: #1a1030; }
+</style>
+<main>
+  <div class="art" aria-hidden="true">♪</div>
+  <h1>Amazing Grace</h1>
+  <p class="artist">John Newton · 1779</p>
+  <div class="lyrics">
+    <p id="before" class="dim" aria-hidden="true"></p>
+    <p id="line" aria-live="polite"></p>
+    <p id="after" class="dim" aria-hidden="true"></p>
+  </div>
+  <input id="seek" type="range" min="0" step="1" aria-label="Line">
+  <p id="pos"></p>
+  <div class="controls">
+    <button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="play" aria-label="Play"></button>
+    <button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+</main>
+<script>
+// John Newton, 1779 (public domain)
+const lines = [
+  "Amazing grace! How sweet the sound,",
+  "That saved a wretch like me!",
+  "I once was lost, but now am found,",
+  "Was blind, but now I see.",
+  "'Twas grace that taught my heart to fear,",
+  "And grace my fears relieved;",
+  "How precious did that grace appear",
+  "The hour I first believed.",
+  "Through many dangers, toils and snares,",
+  "I have already come;",
+  "'Tis grace hath brought me safe thus far,",
+  "And grace will lead me home.",
+];
+
+let i = 0, timer = null;
+const $ = id => document.getElementById(id);
+
+// TODO(you): how long a line stays on screen during Play, in ms.
+// Fixed 2s is the placeholder; see the note in the chat for the trade-offs.
+function delayFor(line) {
+  return 2000;
+}
+
+const ICON = {
+  Play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  Pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function show(n) {
+  i = Math.max(0, Math.min(lines.length - 1, n));
+  $('before').textContent = lines[i - 1] ?? '';
+  $('line').textContent = lines[i];
+  $('after').textContent = lines[i + 1] ?? '';
+  $('seek').value = i;
+  $('pos').textContent = `${i + 1} / ${lines.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === lines.length - 1;
+  if (!calm) $('line').animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, 250);
+}
+
+// label is what the button will do next: 'Play' or 'Pause'
+function setPlayButton(label) {
+  $('play').innerHTML = ICON[label];
+  $('play').setAttribute('aria-label', label);
+}
+
+function stop() {
+  clearTimeout(timer);
+  timer = null;
+  setPlayButton('Play');
+}
+
+function tick() {
+  if (i === lines.length - 1) return stop();
+  timer = setTimeout(() => { show(i + 1); tick(); }, delayFor(lines[i]));
+}
+
+$('prev').onclick = () => show(i - 1);
+$('next').onclick = () => show(i + 1);
+$('seek').oninput = e => show(+e.target.value);
+$('play').onclick = () => {
+  if (timer) return stop();
+  if (i === lines.length - 1) show(0); // replay from the top
+  setPlayButton('Pause');
+  tick();
+};
+
+$('seek').max = lines.length - 1;
+setPlayButton('Play');
+show(0);
+</script>
