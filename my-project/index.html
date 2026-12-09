@@ -94,6 +94,7 @@ function show(n) {
   $('line').textContent = lines[i];
   $('after').textContent = lines[i + 1] ?? '';
   $('seek').value = i;
+  $('seek').setAttribute('aria-valuetext', `Line ${i + 1} of ${lines.length}`);
   $('pos').textContent = `${i + 1} / ${lines.length}`;
   $('prev').disabled = i === 0;
   $('next').disabled = i === lines.length - 1;
@@ -117,9 +118,15 @@ function tick() {
   timer = setTimeout(() => { show(i + 1); tick(); }, delayFor(lines[i]));
 }
 
-$('prev').onclick = () => show(i - 1);
-$('next').onclick = () => show(i + 1);
-$('seek').oninput = e => show(+e.target.value);
+// Manual navigation: while playing, restart the countdown so the chosen line gets its full time.
+function go(n) {
+  show(n);
+  if (timer) { clearTimeout(timer); tick(); }
+}
+
+$('prev').onclick = () => go(i - 1);
+$('next').onclick = () => go(i + 1);
+$('seek').oninput = e => go(+e.target.value);
 $('play').onclick = () => {
   if (timer) return stop();
   if (i === lines.length - 1) show(0); // replay from the top
