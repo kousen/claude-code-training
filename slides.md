@@ -860,20 +860,14 @@ backgroundSize: cover
 </div>
 
 ---
-layout: image-right
-image: https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80
----
 
 # Effort Levels
 
 <v-clicks>
 
 - **`/effort low|medium|high|xhigh|max`** controls reasoning depth (picker labels: Faster ↔ Smarter)
-- **Low**: Fast responses for simple tasks
-- **Medium**: Balanced reasoning
-- **High**: Deep analysis for complex architecture
-- **xhigh**: Very deep reasoning for hard tasks
-- **max**: The ceiling — reserve for the hardest problems
+- **Low**: fast responses for simple tasks · **Medium**: balanced reasoning · **High**: deep analysis for complex architecture
+- **xhigh**: very deep reasoning for hard tasks · **max**: the ceiling — reserve for the hardest problems
 - **`ultrathink`** in a prompt runs that turn at **xhigh** (2.1.311, current models on the Anthropic API); `CLAUDE_CODE_DISABLE_ULTRATHINK=1` turns it off
 - Can set in skill frontmatter: `effort: high`
 
