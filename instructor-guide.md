@@ -32,8 +32,7 @@ The second block has ten minutes of slides before Lab 2. Spend them on two ideas
 - **Clean run**: in `exercises/javascript/lyrics-trainer`, run `npm ci`, `npm test`, and `npm run build` from a clean checkout.
 - **Checkpoint for Lab 2**: on the delivery branch (`cc_<mon><year>`), not on `main`, prepare a commit with the extracted parser, its test, and the refactored file import. Learners who fall behind apply that diff. Keeping it off `main` avoids giving the exercise away.
 - **From-scratch demo**: the old Lab 0 is now a five-minute instructor demo on the "Creating Projects from Scratch" slide, and a take-home lab. Start it, show the first result, and move on.
-- **Agent team demo (Lab 6 step 2)**: set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` before starting Claude Code, and run the prompt once before class. This prompt is new for `flask-api` and has not been run in front of a class.
-- **MCP**: test the Context7 connection on the network you will teach from.
+- **Agent team demo (Lab 6 step 2)**: set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` before starting Claude Code, start it with `claude --teammate-mode in-process`, and run the prompt once before class. In the Dec 2026 class, `teammateMode: "iterm2"` opened split panes whose launch command was cut off in the last flag and waited for Enter (anthropics/claude-code#109659: typed commands over 1024 bytes are truncated on macOS, still open as of 2.1.337). The flag overrides the setting for that session.- **MCP**: test the Context7 connection on the network you will teach from.
 
 ### What rehearsal showed
 

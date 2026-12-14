@@ -1096,6 +1096,7 @@ osqueryi --json "SELECT version FROM osquery_info;"
 - Must be set to `1` before starting Claude Code
 - Teams require sufficient plan credits (each teammate uses tokens independently)
 - If teammates seem stuck, the lead agent will typically retry or reassign
+- Teammate panes open but sit at a shell prompt with a cut-off `claude ...` command? Split-pane display on macOS can truncate the launch command. Restart with `claude --teammate-mode in-process` (the default unless `teammateMode` is set in your settings)
 
 **Worktree issues?**
 - Must be in a git repository to use `claude -w`
