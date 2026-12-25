@@ -1739,8 +1739,8 @@ packages:
   errx@0.1.2:
     resolution: {integrity: sha512-chfpPHmCerdo/rXr/nNvPZRkV4WwDRwzwnsJ0Uzz3tVi8Z41tDctRjduYy1138ii77AFlts1qvWtX3g/Acg91Q==}
 
-  es-toolkit@1.52.0:
-    resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
+  es-toolkit@1.54.0:
+    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
 
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
@@ -5230,7 +5230,7 @@ snapshots:
   errx@0.1.2:
     optional: true
 
-  es-toolkit@1.52.0: {}
+  es-toolkit@1.54.0: {}
 
   escalade@3.2.0: {}
 
@@ -5783,7 +5783,7 @@ snapshots:
       dayjs: 1.11.23
       dompurify: 3.5.1
       elkjs: 0.9.3
-      es-toolkit: 1.52.0
+      es-toolkit: 1.54.0
       katex: 0.18.11
       khroma: 2.1.0
       marked: 16.4.2
